@@ -24,6 +24,22 @@ public class Product {
 	String category;
 
 	double price;
+	
+	// 可購買庫存，預設為 0
+	@Column(
+	        name = "stock",
+	        nullable = false,
+	        columnDefinition = "INT DEFAULT 0"
+	)
+	private int stock = 0;
+
+	// 是否上架，預設為上架
+	@Column(
+	        name = "active",
+	        nullable = false,
+	        columnDefinition = "BOOLEAN DEFAULT TRUE"
+	)
+	private boolean active = true;
 
 	@Column(length = 255)
 	private String image;

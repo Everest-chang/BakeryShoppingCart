@@ -74,5 +74,25 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.CONFLICT)
 				.body(Map.of("status", 409, "code", "DATA_CONFLICT", "message", "資料儲存發生衝突，請重新載入確認後再試"));
 	}
+	
+	// 結帳驗證錯誤
+	@ExceptionHandler(CheckoutException.class)
+	public ResponseEntity<?> handleCheckoutException(
+	        CheckoutException e
+	) {
+	    HttpStatus status = switch (e.getReason()) {
+	        case INVALID_INPUT -> HttpStatus.BAD_REQUEST;
+	        case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
+	        case PRODUCT_NOT_FOUND -> HttpStatus.NOT_FOUND;
+	    };
+
+	    return ResponseEntity
+	            .status(status)
+	            .body(Map.of(
+	                    "status", status.value(),
+	                    "code", e.getReason().name(),
+	                    "message", e.getMessage()
+	            ));
+	}
 
 }

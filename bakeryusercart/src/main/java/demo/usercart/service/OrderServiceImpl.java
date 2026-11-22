@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Comparator;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -194,14 +195,56 @@ public class OrderServiceImpl implements OrderService {
 				throw new CheckoutException(Reason.INVALID_INPUT, "購物車包含重複商品，請重新整理購物車");
 			}
 
+			// 查詢資料庫中的商品，不採用前端提供的商品狀態
 			Product product = productDao.findById(item.productId());
 
 			if (product == null) {
-				throw new CheckoutException(Reason.PRODUCT_NOT_FOUND, "商品不存在，編號：" + item.productId());
+			    throw new CheckoutException(
+			            Reason.PRODUCT_NOT_FOUND,
+			            "商品不存在，編號：" + item.productId()
+			    );
 			}
 
-			double databasePrice = product.getPrice();
+			// 下架商品不能結帳
+			if (!product.isActive()) {
+			    throw new CheckoutException(
+			            Reason.INVALID_INPUT,
+			            "商品已下架：" + product.getTitle()
+			    );
+			}
 
+			// 負數庫存代表資料異常
+			if (product.getStock() < 0) {
+			    throw new IllegalStateException(
+			            "商品庫存資料不正確，編號：" + product.getId()
+			    );
+			}
+
+			// 購買數量不能超過目前庫存
+			if (item.quantity() > product.getStock()) {
+
+			    String message;
+
+			    if (product.getStock() == 0) {
+			        message = "「" + product.getTitle()
+			                + "」已售完，請從購物車移除後重新送出";
+			    } else {
+			        message = "「" + product.getTitle()
+			                + "」庫存不足：您選購 "
+			                + item.quantity()
+			                + " 份，目前最多可購買 "
+			                + product.getStock()
+			                + " 份，請調整數量後重新送出";
+			    }
+
+			    throw new CheckoutException(
+			            Reason.INVALID_INPUT,
+			            message
+			    );
+			}
+
+			// 通過檢查後，繼續使用資料庫價格計算金額
+			double databasePrice = product.getPrice();
 			if (!Double.isFinite(databasePrice) || databasePrice < 0) {
 
 				throw new IllegalStateException("商品價格資料不正確，編號：" + product.getId());
@@ -243,8 +286,33 @@ public class OrderServiceImpl implements OrderService {
 		order.setShippingFee(shippingFee);
 		order.setItems(orderItems);
 
-		// 8. 儲存訂單及全部商品明細
+		// 8. 依商品 ID 排序，讓不同訂單以相同順序扣庫存
+		var stockDeductionItems = orderItems.stream()
+		        .sorted(Comparator.comparingInt(OrderItem::getPid))
+		        .toList();
+
+		// 9. 商品仍上架且庫存足夠時，才實際扣減
+		for (OrderItem item : stockDeductionItems) {
+
+		    int updatedRows = productDao.deductStockIfAvailable(
+		            item.getPid(),
+		            item.getQuantity()
+		    );
+
+		    if (updatedRows != 1) {
+		        throw new CheckoutException(
+		                Reason.INVALID_INPUT,
+		                "「" + item.getProductTitle()
+		                        + "」的庫存或上架狀態已變更，"
+		                        + "本次訂單未成立，"
+		                        + "請重新載入購物車資料並確認可購買數量"
+		        );
+		    }
+		}
+
+		// 10. 全部商品扣庫存成功，才儲存訂單與明細
 		return orderDao.save(order);
+
 	}
 
 	private String requireCheckoutText(String value, String fieldName, int maxLength) {

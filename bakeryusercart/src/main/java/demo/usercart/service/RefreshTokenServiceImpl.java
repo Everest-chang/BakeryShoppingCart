@@ -3,6 +3,7 @@ package demo.usercart.service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import io.jsonwebtoken.JwtException;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -44,8 +45,8 @@ public class RefreshTokenServiceImpl
         // 1. 查詢會員
         User user = userDao.findByUsername(username);
 
-        if (user == null) {
-            throw new IllegalArgumentException("會員不存在");
+        if (user == null || !user.isEnabled()) {
+            throw new JwtException("會員不存在或帳號已停用");
         }
 
         // 2. 計算建立時間與到期時間
@@ -128,9 +129,27 @@ public class RefreshTokenServiceImpl
             );
         }
 
-        // 6. 產生新的長短 token
+        
+        // 6. 查詢會員目前的啟用狀態
         String username = oldToken.getUser().getUsername();
 
+        User currentUser = userDao.findByUsername(username);
+
+        if (currentUser == null || !currentUser.isEnabled()) {
+
+            // 撤銷這次登入的整組 Refresh Token
+            refreshTokenDao.revokeFamily(
+                    oldToken.getFamilyId(),
+                    now
+            );
+
+            // 正常回傳失敗結果，讓撤銷操作可以提交
+            return RefreshResult.failure(
+                    RefreshStatus.REVOKED
+            );
+        }
+
+        // 會員仍啟用，才產生新的 Access Token
         String accessToken = JwtUtility.generateToken(username);
 
         String newRawToken = refreshTokenUtility.generateToken();

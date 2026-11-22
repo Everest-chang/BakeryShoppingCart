@@ -27,6 +27,26 @@ public class User {
 	
 	private String name;
 	
+	// 會員角色：預設為一般會員
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	@Enumerated(EnumType.STRING)
+	@Column(
+	        name = "role",
+	        nullable = false,
+	        length = 20,
+	        columnDefinition = "VARCHAR(20) DEFAULT 'USER'"
+	)
+	private UserRole role = UserRole.USER;
+
+	// 帳號狀態：預設啟用
+	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
+	@Column(
+	        name = "enabled",
+	        nullable = false,
+	        columnDefinition = "BOOLEAN DEFAULT TRUE"
+	)
+	private boolean enabled = true;
+	
 	@OneToMany(mappedBy = "user", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY, targetEntity = Order.class)
 	private List<Order> orders = new ArrayList<>();
 

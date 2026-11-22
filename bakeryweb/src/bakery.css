@@ -1417,6 +1417,70 @@ button {
   letter-spacing: 1px;
 }
 
+/* 購物車：更新價格與庫存 */
+.cart-refresh {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5ddd5;
+}
+
+.cart-refresh button {
+  flex-shrink: 0;
+}
+
+.cart-refresh p {
+  flex: 1;
+  min-width: 200px;
+  margin: 0;
+
+  color: #806f61;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* 商品名稱下方的庫存資訊 */
+.cart-product > div {
+  min-width: 0;
+}
+
+.cart-product img {
+  flex-shrink: 0;
+}
+
+.cart-product p {
+  margin: 6px 0 0;
+  color: #806f61;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 商品異常與結帳提醒 */
+.cart-page p[role="status"] {
+  line-height: 1.7;
+}
+
+/* 停用中的按鈕 */
+.cart-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 停用時不顯示可操作的滑鼠效果 */
+.cart-page .cart-quantity button:disabled:hover {
+  background-color: #ffffff;
+  color: #806650;
+}
+
+.cart-page .cart-quantity button:disabled:active {
+  transform: none;
+}
+
 
 /* 商品 */
 
@@ -1468,7 +1532,7 @@ button {
   transition: 0.25s;
 }
 
-.cart-remove-button:hover {
+.cart-remove-button:hover:not(:disabled) {
   background: #8e655b;
 
   color: white;
@@ -1656,7 +1720,7 @@ button {
   color: #806957;
 }
 
-.cart-clear-button:hover {
+.cart-clear-button:hover:not(:disabled) {
   background: #806957;
 
   color: white;
@@ -1670,7 +1734,7 @@ button {
   color: white;
 }
 
-.cart-submit-button:hover {
+.cart-submit-button:hover:not(:disabled) {
   background: white;
 
   color: #806957;
@@ -2745,4 +2809,188 @@ button {
     gap: 35px;
   }
 
+}
+
+/* =========================
+   管理員商品頁面
+   ========================= */
+
+.admin-products-page {
+  width: min(1100px, 92%);
+  margin: 40px auto 64px;
+  color: #4d4038;
+}
+
+.admin-products-heading {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ded5cc;
+}
+
+.admin-products-page h1 {
+  margin: 0 0 12px;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.admin-products-heading p {
+  margin: 0 0 16px;
+  color: #806f61;
+  line-height: 1.7;
+}
+
+/* 按鈕 */
+.admin-products-page button {
+  padding: 9px 18px;
+  border: 1px solid #a88d76;
+  border-radius: 4px;
+  background: transparent;
+  color: #6f5643;
+  font: inherit;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.admin-products-page button:hover:not(:disabled) {
+  background: #806957;
+  color: #fff;
+}
+
+.admin-products-page button:focus-visible {
+  outline: 2px solid #806957;
+  outline-offset: 3px;
+}
+
+.admin-products-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 表格 */
+.admin-products-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-products-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-products-table caption {
+  padding: 0 0 12px;
+  color: #806f61;
+  font-size: 14px;
+  text-align: left;
+}
+
+.admin-products-table th,
+.admin-products-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e7e0d9;
+  vertical-align: middle;
+  line-height: 1.6;
+}
+
+.admin-products-table th {
+  border-bottom-color: #bca997;
+  color: #6f5643;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-products-table td:nth-child(4),
+.admin-products-table td:nth-child(5),
+.admin-products-table th:nth-child(4),
+.admin-products-table th:nth-child(5) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-products-table td:last-child {
+  white-space: nowrap;
+}
+
+/* 錯誤與載入訊息 */
+.admin-products-page [role="alert"] {
+  margin: 20px 0;
+  color: #a33;
+  line-height: 1.7;
+}
+
+.admin-products-page [role="status"] {
+  margin: 20px 0;
+  color: #806f61;
+}
+
+/* 手機版：表格可左右捲動 */
+@media (max-width: 640px) {
+  .admin-products-page {
+    margin-top: 24px;
+    margin-bottom: 40px;
+  }
+
+  .admin-products-page h1 {
+    font-size: 24px;
+  }
+
+  .admin-products-table th,
+  .admin-products-table td {
+    padding: 12px 10px;
+  }
+}
+
+/* 商品管理：庫存調整欄 */
+.admin-products-table {
+  min-width: 860px;
+}
+
+.admin-products-table td:last-child form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-products-table input[type="number"] {
+  box-sizing: border-box;
+  width: 160px;
+  min-height: 40px;
+  padding: 8px 10px;
+
+  border: 1px solid #bca997;
+  border-radius: 4px;
+  background: #fff;
+  color: #4d4038;
+  font: inherit;
+}
+
+.admin-products-table input[type="number"]::placeholder {
+  color: #938477;
+  font-size: 13px;
+}
+
+.admin-products-table input[type="number"]:focus-visible {
+  outline: 2px solid #806957;
+  outline-offset: 2px;
+}
+
+.admin-products-table input[type="number"]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-products-table td:last-child button {
+  min-height: 40px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 操作說明 */
+.admin-products-page > p {
+  line-height: 1.7;
 }

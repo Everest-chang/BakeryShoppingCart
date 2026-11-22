@@ -14,7 +14,8 @@ import org.springframework.web.multipart.MultipartFile;
 import demo.usercart.dto.CreateOrderReviewRequest;
 import demo.usercart.dto.OrderReviewResponse;
 import demo.usercart.dto.UpdateOrderReviewRequest;
-import demo.usercart.model.JwtUtility;
+import demo.usercart.model.User;
+import demo.usercart.service.AuthService;
 import demo.usercart.service.OrderReviewService;
 
 @RestController
@@ -25,7 +26,7 @@ public class OrderReviewController {
 	private OrderReviewService reviewService;
 
 	@Autowired
-	private JwtUtility jwtUtility;
+	private AuthService authService;
 
 	// =========================
 	// 新增評論，需要登入
@@ -37,10 +38,15 @@ public class OrderReviewController {
 			@RequestPart("review") CreateOrderReviewRequest request,
 
 			@RequestPart(value = "images", required = false) List<MultipartFile> images) {
-		String username = jwtUtility.extractUsernameFromAuthorization(authorization);
+		User loginUser =
+		        authService.requireEnabledUser(authorization);
 
-		OrderReviewResponse result = reviewService.createReview(username, request, images);
-
+		OrderReviewResponse result =
+		        reviewService.createReview(
+		                loginUser.getUsername(),
+		                request,
+		                images
+		        );
 		return ResponseEntity.status(HttpStatus.CREATED).body(result);
 	}
 
@@ -56,10 +62,16 @@ public class OrderReviewController {
 			@RequestPart("review") UpdateOrderReviewRequest request,
 
 			@RequestPart(value = "images", required = false) List<MultipartFile> images) {
-		String username = jwtUtility.extractUsernameFromAuthorization(authorization);
+		User loginUser =
+		        authService.requireEnabledUser(authorization);
 
-		OrderReviewResponse result = reviewService.updateReview(username, reviewId, request, images);
-
+		OrderReviewResponse result =
+		        reviewService.updateReview(
+		                loginUser.getUsername(),
+		                reviewId,
+		                request,
+		                images
+		        );
 		return ResponseEntity.ok(result);
 	}
 
@@ -71,9 +83,14 @@ public class OrderReviewController {
 			@RequestHeader(value = "Authorization", required = false) String authorization,
 
 			@PathVariable Integer orderId) {
-		String username = jwtUtility.extractUsernameFromAuthorization(authorization);
+		User loginUser =
+		        authService.requireEnabledUser(authorization);
 
-		OrderReviewResponse result = reviewService.getReviewByOrderId(username, orderId);
+		OrderReviewResponse result =
+		        reviewService.getReviewByOrderId(
+		                loginUser.getUsername(),
+		                orderId
+		        );
 
 		// 訂單屬於本人，但尚未評論
 		if (result == null) {

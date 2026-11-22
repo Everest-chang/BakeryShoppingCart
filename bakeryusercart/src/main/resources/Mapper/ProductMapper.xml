@@ -15,6 +15,8 @@
 		<result property="description" column="description" />
 		<result property="category" column="category" />
 		<result property="price" column="price" />
+		<result property="stock" column="stock" javaType="int" />
+		<result property="active" column="active" javaType="boolean" typeHandler="org.apache.ibatis.type.BooleanTypeHandler" />
 
 		<!-- 暫時保留檔名，維持原本前端圖片顯示 -->
 		<result property="image" column="image" />
@@ -23,15 +25,17 @@
 
 	</resultMap>
 
-	<!-- 共用查詢欄位 -->
+	<!-- 商品基本資料，不包含圖片二進位內容 -->
 	<sql id="productSummaryColumns">
-		id,
-		title,
-		description,
-		category,
-		price,
-		image,
-		image_content_type
+    	id,
+    	title,
+    	description,
+    	category,
+    	price,
+    	stock,
+    	active,
+    	image,
+    	image_content_type
 	</sql>
 
 	<!-- 全部商品 -->
@@ -57,6 +61,43 @@
 		<include refid="productSummaryColumns" />
 		FROM products
 		WHERE category = #{category}
+	</select>
+	
+	<!-- 公開列表：只查詢上架商品 -->
+	<select id="findAllActive"
+        resultMap="productSummaryMap">
+
+    	SELECT
+        <include refid="productSummaryColumns" />
+    	FROM products
+    	WHERE active = TRUE
+    	ORDER BY id ASC
+
+	</select>
+
+	<!-- 公開分類列表：只查詢指定分類的上架商品 -->
+	<select id="findActiveByCategory"
+        resultMap="productSummaryMap">
+
+    	SELECT
+        <include refid="productSummaryColumns" />
+    	FROM products
+    	WHERE active = TRUE
+      	AND category = #{category}
+    	ORDER BY id ASC
+
+	</select>
+
+	<!-- 公開商品詳情：只查詢指定的上架商品 -->
+	<select id="findActiveById"
+        resultMap="productSummaryMap">
+
+    	SELECT
+        <include refid="productSummaryColumns" />
+    	FROM products
+    	WHERE id = #{id}
+      	AND active = TRUE
+
 	</select>
 
 	<!-- 圖片專用映射，只載入商品 ID、圖片內容與格式 -->
@@ -95,5 +136,31 @@
 		AND image_data IS NULL
 
 	</update>
+	
+	<!-- 商品仍上架、數量合法且庫存足夠時，才扣除庫存 -->
+	<update id="deductStockIfAvailable">
+
+    	UPDATE products
+   	 	SET stock = stock - #{quantity}
+    	WHERE id = #{id}
+      	AND active = TRUE
+      	AND #{quantity} > 0
+      	AND stock >= #{quantity}
+
+	</update>
+	
+	    <!-- 管理員調整庫存：允許上架與下架商品 -->
+    <update id="adjustStockIfValid">
+        <![CDATA[
+        UPDATE products
+        SET stock = CAST(stock AS SIGNED) + #{adjustment}
+        WHERE id = #{id}
+          AND #{adjustment} <> 0
+          AND stock >= 0
+          AND (
+              CAST(stock AS SIGNED) + #{adjustment}
+          ) BETWEEN 0 AND 2147483647
+        ]]>
+    </update>
 
 </mapper>

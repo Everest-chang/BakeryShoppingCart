@@ -17,13 +17,14 @@ function Login({ onLoginSuccess, setCurrentPage }) {
     try {
     // ApiService 會將 Access Token 保存到記憶體
     // 瀏覽器會自動接收後端設定的 Refresh Token Cookie
-      const result = await login(username, password)
+      await login(username, password)
 
     // 清除舊版登入功能留下的 token
       localStorage.removeItem('token')
 
     // 使用後端回傳的會員帳號更新畫面
-      onLoginSuccess(result.username)
+    // 等 App 取得會員資料與角色後，再顯示成功
+      await onLoginSuccess()
 
       alert('登入成功！')
     } catch (error) {

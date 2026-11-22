@@ -4,6 +4,7 @@ function Navbar({
   setCategory,
   isLoggedIn,
   username,
+  isAdmin = false, //沒有收到參數時不顯示
   cartCount,
   onLogout,
   isLoggingOut
@@ -153,6 +154,17 @@ function Navbar({
           >
             評論
           </button>
+
+          {/* 管理員入口 */}
+          {isAdmin && (
+            <button
+              type="button"
+             className={currentPage === 'admin' ? 'active' : ''}
+              onClick={() => setCurrentPage('admin')}
+            >
+              管理後台
+            </button>
+          )}
 
 
           <button

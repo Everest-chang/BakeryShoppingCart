@@ -13,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import demo.usercart.dto.LoginResult;
+import demo.usercart.dto.CurrentUserResponse;
+import demo.usercart.service.AuthService;
 import demo.usercart.model.User;
 import demo.usercart.service.RefreshTokenService;
 import demo.usercart.service.UserService;
@@ -25,6 +27,8 @@ public class UserController {
     private UserService userService;
     @Autowired
     private RefreshTokenService refreshTokenService;
+    @Autowired
+    private AuthService authService;
 
     // 正式環境預設只允許透過 HTTPS 傳送 Cookie
     @Value("${app.auth.cookie-secure:true}")
@@ -173,5 +177,28 @@ public class UserController {
                         clearCookie.toString()
                 )
                 .build();
+    }
+    
+    // 查詢目前登入會員的基本資料與角色
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(
+            @RequestHeader(
+                    value = "Authorization",
+                    required = false
+            ) String authorization
+    ) {
+        // 驗證 JWT，並確認會員存在且帳號啟用
+        User user =
+                authService.requireEnabledUser(authorization);
+
+        // 只回傳前端需要的欄位
+        CurrentUserResponse response = new CurrentUserResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getName(),
+                user.getRole()
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

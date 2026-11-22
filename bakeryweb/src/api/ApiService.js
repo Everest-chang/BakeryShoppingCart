@@ -146,6 +146,23 @@ async function authFetch(path, options = {}) {
 }
 
 // =========================
+// 取得目前登入會員資訊
+// =========================
+export async function fetchCurrentUser() {
+  const res = await authFetch('/user/me', {
+    method: 'GET'
+  })
+
+  if (!res.ok) {
+    const error = new Error('取得會員資訊失敗，請稍後再試')
+    error.status = res.status
+    throw error
+  }
+
+  return res.json()
+}
+
+// =========================
 // 登出
 // =========================
 export async function logout() {
@@ -192,6 +209,42 @@ export async function fetchProductsByCategory(category) {
 
   if (!res.ok) {
     throw new Error('取得商品分類失敗')
+  }
+
+  return res.json()
+}
+
+// =========================
+// 取得單一上架商品的最新資料
+// 商品不存在或已下架時回傳 null
+// =========================
+export async function fetchProductById(productId) {
+  const id = Number(productId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('商品編號不正確')
+  }
+
+  const res = await fetch(
+    `${BASE_URL}/products/productid/${id}`,
+    {
+      method: 'GET',
+      cache: 'no-store'
+    }
+  )
+
+  // 公開商品 API 不提供下架商品
+  if (res.status === 404) {
+    return null
+  }
+
+  // 網路以外的 HTTP 錯誤，例如 500
+  if (!res.ok) {
+    const error = new Error(
+      `無法更新商品資料，商品編號：${id}，請稍後再試`
+    )
+    error.status = res.status
+    throw error
   }
 
   return res.json()
@@ -455,4 +508,119 @@ export async function fetchReviews({
   )
 
   return readReviewResponse(res)
+}
+
+// =========================
+// 解析管理員商品 API 回應
+// =========================
+async function readAdminProductResponse(res) {
+  if (!res.ok) {
+    let message = '商品操作失敗，請稍後再試'
+
+    if (res.status === 401) {
+      message = '登入已失效，請重新登入'
+    } else if (res.status === 403) {
+      message = '您沒有管理員權限'
+    } else if (res.status === 404) {
+      message = '找不到指定商品'
+    } else if (res.status === 400) {
+      message = '商品操作參數不正確，請檢查輸入內容'
+    } else if (res.status === 409) {
+      message = '庫存調整失敗，請重新載入並確認庫存及調整數量'
+    }
+
+    const error = new Error(message)
+    error.status = res.status
+    throw error
+  }
+
+  return res.json()
+}
+
+// =========================
+// 管理員：查詢全部商品
+// =========================
+export async function fetchAdminProducts() {
+  const res = await authFetch('/admin/products', {
+    method: 'GET',
+    cache: 'no-store'
+  })
+
+  return readAdminProductResponse(res)
+}
+
+// =========================
+// 管理員：查詢單一商品
+// =========================
+export async function fetchAdminProductById(productId) {
+  const id = Number(productId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('商品編號必須是正整數')
+  }
+
+  const res = await authFetch(`/admin/products/${id}`, {
+    method: 'GET',
+    cache: 'no-store'
+  })
+
+  return readAdminProductResponse(res)
+}
+
+// =========================
+// 管理員：增加或減少商品庫存
+// =========================
+export async function adjustAdminProductStock(
+  productId,
+  adjustment
+) {
+  const id = Number(productId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('商品編號必須是正整數')
+  }
+
+  if (
+    adjustment === null ||
+    adjustment === undefined ||
+    (
+      typeof adjustment === 'string' &&
+      adjustment.trim() === ''
+    )
+  ) {
+    throw new Error('請填寫庫存調整數量')
+  }
+
+  if (
+    typeof adjustment !== 'number' &&
+    typeof adjustment !== 'string'
+  ) {
+    throw new Error('庫存調整數量格式不正確')
+  }
+
+  const amount = Number(adjustment)
+
+  if (
+    !Number.isInteger(amount) ||
+    amount < -2147483648 ||
+    amount > 2147483647
+  ) {
+    throw new Error('庫存調整數量必須是 int 範圍內的整數')
+  }
+
+  if (amount === 0) {
+    throw new Error('庫存調整數量不能為 0')
+  }
+
+  const res = await authFetch(`/admin/products/${id}/stock`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      adjustment: amount
+    })
+  })
+
+  return readAdminProductResponse(res)
 }

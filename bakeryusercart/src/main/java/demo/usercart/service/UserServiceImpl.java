@@ -11,6 +11,7 @@ import demo.usercart.dao.UserDao;
 import demo.usercart.dto.LoginResult;
 import demo.usercart.model.JwtUtility;
 import demo.usercart.model.User;
+import demo.usercart.model.UserRole;
 import demo.usercart.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -44,8 +45,9 @@ public class UserServiceImpl implements UserService {
 	            loginUser.getUsername()
 	    );
 
-	    // 3. 驗證密碼
+	    // 3. 驗證密碼 驗證失敗回傳 null，原本的 Controller 就會回傳 401。目前畫面仍顯示統一的「帳號或密碼錯誤」，不會特別揭露帳號是否被停用。
 	    if (user == null
+	    		|| !user.isEnabled()
 	            || !passwordEncoder.matches(
 	                    loginUser.getPassword(),
 	                    user.getPassword()
@@ -76,6 +78,11 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	public String register(User user) {
+		
+		if (user == null) {
+		        return "缺少會員資料";
+		    }
+		 
 		// 帳號不能空白
 		if (user.getUsername() == null || user.getUsername().isBlank()) {
 			return "帳號不能空白";
@@ -102,6 +109,11 @@ public class UserServiceImpl implements UserService {
 
 	    // ② 把加密後的密碼放回 User
 	    user.setPassword(encodedPassword);
+	    
+	    // 公開註冊一律建立新的一般會員
+	    user.setId(null);
+	    user.setRole(UserRole.USER);
+	    user.setEnabled(true);
 
 	    // ③ 再存進資料庫
 	    userDao.save(user);

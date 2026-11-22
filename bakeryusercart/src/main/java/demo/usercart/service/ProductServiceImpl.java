@@ -42,7 +42,7 @@ public class ProductServiceImpl implements ProductService {
 
 	@Override
 	public List<Product> getProducts() {
-		return productdao.findAll();
+		return productdao.findAllActive();
 		// 以後如果有商業邏輯，放這裡
 		// 例如：
 		// 排序
@@ -52,21 +52,27 @@ public class ProductServiceImpl implements ProductService {
 	}
 
 	@Override
-	public Product getProductsById(Integer id) throws ProductNotFoundException {
-		Product product = productdao.findById(id);
-		if (product == null) {
-			throw new ProductNotFoundException("找不到商品編號");
-		}
-		return product;
+	public Product getProductsById(Integer id) {
+
+	    if (id == null || id <= 0) {
+	        throw new ResponseStatusException(
+	                HttpStatus.BAD_REQUEST,
+	                "商品編號不正確"
+	        );
+	    }
+
+	    Product product = productdao.findActiveById(id);
+
+	    if (product == null) {
+	        throw new ProductNotFoundException("找不到商品");
+	    }
+
+	    return product;
 	}
 
 	@Override
-	public List<Product> getProductsByCategory(String category) throws ProductNotFoundException {
-		List<Product> products = productdao.findByCategory(category);
-		if (products.isEmpty()) {
-			throw new ProductNotFoundException("找不到商品類別");
-		}
-		return products;
+	public List<Product> getProductsByCategory(String category) {
+	    return productdao.findActiveByCategory(category);
 	}
 
 	@Override

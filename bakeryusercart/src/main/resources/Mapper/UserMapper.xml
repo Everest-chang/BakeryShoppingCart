@@ -6,51 +6,91 @@
 
 <mapper namespace="demo.usercart.mapper.UserMapper">
 
+    <!-- 資料庫欄位與 User 屬性的對應 -->
+    <resultMap id="userResultMap"
+               type="demo.usercart.model.User">
 
-	<!-- 依 username 查詢會員 -->
-	<select id="findByUsername" parameterType="java.lang.String"
-		resultType="demo.usercart.model.User">
+        <id property="id" column="id"/>
 
-		SELECT *
-		FROM users
-		WHERE username = #{username}
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="name" column="name"/>
+        <result property="email" column="email"/>
 
-	</select>
+        <result property="role"
+                column="role"
+                javaType="demo.usercart.model.UserRole"
+                typeHandler="org.apache.ibatis.type.EnumTypeHandler"/>
 
+        <result property="enabled"
+                column="enabled"
+                javaType="boolean"
+                typeHandler="org.apache.ibatis.type.BooleanTypeHandler"/>
 
-	<!-- 判斷 username 是否存在 -->
-	<select id="existsByUsername" parameterType="java.lang.String"
-		resultType="boolean">
+    </resultMap>
 
-		SELECT COUNT(*) > 0
-		FROM users
-		WHERE username = #{username}
+    <!-- 依帳號查詢會員，包含停用會員 -->
+    <select id="findByUsername"
+            resultMap="userResultMap">
 
-	</select>
+        SELECT
+            id,
+            username,
+            password,
+            name,
+            email,
+            role,
+            enabled
+        FROM users
+        WHERE username = #{username}
 
+    </select>
 
-	<!-- 判斷 email 是否存在 -->
-	<select id="existsByEmail" parameterType="java.lang.String"
-		resultType="boolean">
+    <!-- 判斷帳號是否已存在 -->
+    <select id="existsByUsername"
+            resultType="boolean">
 
-		SELECT COUNT(*) > 0
-		FROM users
-		WHERE email = #{email}
+        SELECT COUNT(*) > 0
+        FROM users
+        WHERE username = #{username}
 
-	</select>
+    </select>
 
+    <!-- 判斷 Email 是否已存在 -->
+    <select id="existsByEmail"
+            resultType="boolean">
 
-	<!-- 新增會員 -->
-	<insert id="insert" parameterType="demo.usercart.model.User"
-		useGeneratedKeys="true" keyProperty="id">
+        SELECT COUNT(*) > 0
+        FROM users
+        WHERE email = #{email}
 
-		INSERT INTO users
-		(username, password, name, email)
+    </select>
 
-		VALUES
-		(#{username}, #{password}, #{name}, #{email})
+    <!-- 新增會員 -->
+    <insert id="insert"
+            parameterType="demo.usercart.model.User"
+            useGeneratedKeys="true"
+            keyProperty="id">
 
-	</insert>
+        INSERT INTO users (
+            username,
+            password,
+            name,
+            email,
+            role,
+            enabled
+        )
+        VALUES (
+            #{username},
+            #{password},
+            #{name},
+            #{email},
+            #{role,
+              typeHandler=org.apache.ibatis.type.EnumTypeHandler},
+            #{enabled,
+              typeHandler=org.apache.ibatis.type.BooleanTypeHandler}
+        )
 
+    </insert>
 
 </mapper>

@@ -29,6 +29,33 @@ public class ProductDaoImpl implements ProductDao {
 	public List<Product> findByCategory(String category) {
 		return productMapper.findByCategory(category);
 	}
+	
+	// 公開列表：只查詢上架商品
+	@Override
+	public List<Product> findAllActive() {
+	    return productMapper.findAllActive();
+	}
+
+	// 公開分類列表：只查詢指定分類的上架商品
+	@Override
+	public List<Product> findActiveByCategory(String category) {
+	    return productMapper.findActiveByCategory(category);
+	}
+
+	// 公開商品詳情：只查詢指定的上架商品
+	@Override
+	public Product findActiveById(Integer id) {
+	    return productMapper.findActiveById(id);
+	}
+	
+	// 商品仍上架且庫存足夠時，才扣除指定數量
+	@Override
+	public int deductStockIfAvailable(Integer id, int quantity) {
+	    return productMapper.deductStockIfAvailable(
+	            id,
+	            quantity
+	    );
+	}
 
 	// 讀取指定商品的圖片
 	@Override
@@ -41,5 +68,11 @@ public class ProductDaoImpl implements ProductDao {
 	public int saveImageIfAbsent(Integer id, byte[] imageData, String imageContentType) {
 		return productMapper.saveImageIfAbsent(id, imageData, imageContentType);
 	}
+	
+    // 管理員調整商品庫存
+    @Override
+    public int adjustStockIfValid(Integer id, int adjustment) {
+        return productMapper.adjustStockIfValid(id, adjustment);
+    }
 
 }

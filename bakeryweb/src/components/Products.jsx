@@ -46,8 +46,47 @@ function Products({ addToCart, category }) {
     );
 
   function handleQtyChange(productId, value) {
-    setQuantities(prev => ({ ...prev, [productId]: Number(value) }))
+  // 暫存輸入文字，允許使用者先清空再輸入
+  setQuantities(prev => ({
+    ...prev,
+    [productId]: value
+  }))
+}
+
+function handleAddToCart(product) {
+  const stock = product.stock
+  const quantity = Number(quantities[product.id] ?? 1)
+
+  if (product.active !== true) {
+    alert(`「${product.title}」已下架，請重新整理商品列表`)
+    return
   }
+
+  if (!Number.isInteger(stock) || stock < 0) {
+    alert(`「${product.title}」庫存資料異常，請重新整理後再試`)
+    return
+  }
+
+  if (stock === 0) {
+    alert(`「${product.title}」已售完`)
+    return
+  }
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    alert('購買數量必須是大於 0 的整數')
+    return
+  }
+
+  if (quantity > stock) {
+    alert(
+      `「${product.title}」庫存不足：` +
+      `您選購 ${quantity} 份，目前最多可購買 ${stock} 份`
+    )
+    return
+  }
+
+  addToCart(product, quantity)
+}
 
    return (
     <main className="products-page">
@@ -96,6 +135,14 @@ function Products({ addToCart, category }) {
                 NT$ {product.price}
               </p>
 
+              <p className="product-stock">
+              {!Number.isInteger(product.stock) || product.stock < 0
+                ? '庫存資料暫時無法取得'
+                : product.stock === 0
+                  ? '已售完'
+                  : `目前庫存：${product.stock} 份`}
+              </p>
+
 
               {/* 商品數量 */}
               <div className="quantity-area">
@@ -105,8 +152,15 @@ function Products({ addToCart, category }) {
                 <input
                   type="number"
                   min="1"
+                  max={product.stock > 0 ? product.stock : 1}
+                  step="1"
                   value={quantities[product.id] ?? 1}
-                  onChange={e =>
+                  disabled={
+                    product.active !== true ||
+                    !Number.isInteger(product.stock) ||
+                   product.stock <= 0
+                  }
+                 onChange={e =>
                     handleQtyChange(
                       product.id,
                       e.target.value
@@ -119,15 +173,22 @@ function Products({ addToCart, category }) {
 
               {/* 加入購物車 */}
               <button
+                type="button"
                 className="add-cart-button"
-                onClick={() =>
-                  addToCart(
-                    product,
-                    quantities[product.id] ?? 1
-                  )
+                disabled={
+                 product.active !== true ||
+                 !Number.isInteger(product.stock) ||
+                 product.stock <= 0
                 }
+               onClick={() => handleAddToCart(product)}
               >
-                加入購物車
+                {product.active !== true
+                  ? '已下架'
+                  : !Number.isInteger(product.stock) || product.stock < 0
+                    ? '暫時無法購買'
+                    : product.stock === 0
+                      ? '已售完'
+                      : '加入購物車'}
               </button>
 
             </article>
