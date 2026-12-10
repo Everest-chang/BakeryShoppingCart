@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchAdminProducts, adjustAdminProductStock } from '../api/ApiService'
+import { 
+  fetchAdminProducts, 
+  adjustAdminProductStock, 
+  updateAdminProductActive,
+  updateAdminProductPrice 
+} from '../api/ApiService'
 
 function AdminProducts() {
   const [products, setProducts] = useState([])
@@ -11,6 +16,7 @@ function AdminProducts() {
   const [savingId, setSavingId] = useState(null)
   const [message, setMessage] = useState('')
   const [needsReload, setNeedsReload] = useState(false)
+  const [priceInputs, setPriceInputs] = useState({})
 
   const submittingRef = useRef(false)
 
@@ -44,6 +50,13 @@ function AdminProducts() {
         }
       }
     }
+
+    loadProducts()
+
+    return () => {
+      active = false
+    }
+  }, [reloadKey])
 
       async function handleAdjustStock(product) {
     if (
@@ -116,12 +129,134 @@ function AdminProducts() {
     }
   }
 
-    loadProducts()
-
-    return () => {
-      active = false
+  async function handleUpdateActive(product) {
+    if (
+      submittingRef.current ||
+      isLoading ||
+      needsReload
+    ) {
+      return
     }
-  }, [reloadKey])
+
+    if (typeof product.active !== 'boolean') {
+      setNeedsReload(true)
+      setMessage('商品狀態不正確，請重新載入。')
+      return
+    }
+
+    const nextActive = !product.active
+    const action = nextActive ? '上架' : '下架'
+
+    if (!window.confirm(
+      `確定要${action}「${product.title}」？`
+    )) {
+      return
+    }
+
+    submittingRef.current = true
+    setSavingId(product.id)
+    setMessage('')
+
+    try {
+      const updatedProduct = await updateAdminProductActive(
+        product.id,
+        nextActive
+      )
+
+      // 使用後端回傳的商品資料更新畫面
+      setProducts(current =>
+        current.map(item =>
+          item.id === updatedProduct.id
+            ? updatedProduct
+            : item
+        )
+      )
+
+      setMessage(
+        `「${updatedProduct.title}」已${updatedProduct.active ? '上架' : '下架'}。`
+      )
+    } catch (error) {
+      setNeedsReload(true)
+
+      setMessage(
+        `${error.message || '商品上下架未能確認結果'}。` +
+        '請先按「重新載入」確認目前狀態。'
+      )
+    } finally {
+      submittingRef.current = false
+      setSavingId(null)
+    }
+  }
+
+    async function handleUpdatePrice(product) {
+    if (
+      submittingRef.current ||
+      isLoading ||
+      needsReload
+    ) {
+      return
+    }
+
+    const input = priceInputs[product.id] ?? ''
+    const price = Number(input)
+
+    if (
+      input.trim() === '' ||
+      !Number.isInteger(price) ||
+      price < 0 ||
+      price > 2147483647
+    ) {
+      setMessage('請輸入 0 到 2147483647 之間的整數單價。')
+      return
+    }
+
+    if (!window.confirm(
+      `確定要將「${product.title}」的單價設定為 NT$ ${price.toLocaleString('zh-TW')}？`
+    )) {
+      return
+    }
+
+    submittingRef.current = true
+    setSavingId(product.id)
+    setMessage('')
+
+    try {
+      const updatedProduct = await updateAdminProductPrice(
+        product.id,
+        price
+      )
+
+      setProducts(current =>
+        current.map(item =>
+          item.id === updatedProduct.id
+            ? updatedProduct
+            : item
+        )
+      )
+
+      setPriceInputs(current => ({
+        ...current,
+        [product.id]: ''
+      }))
+
+      setMessage(
+        `「${updatedProduct.title}」單價已更新為 NT$ ` +
+        `${updatedProduct.price.toLocaleString('zh-TW')}。`
+      )
+    } catch (error) {
+      setNeedsReload(true)
+
+      setMessage(
+        `${error.message || '商品單價修改未能確認結果'}。` +
+        '請先按「重新載入」確認目前價格。'
+      )
+    } finally {
+      submittingRef.current = false
+      setSavingId(null)
+    }
+  }
+
+    
 
   return (
     <main className="admin-products-page">
@@ -176,7 +311,8 @@ function AdminProducts() {
                   <th scope="col">編號</th>
                   <th scope="col">商品名稱</th>
                   <th scope="col">分類</th>
-                  <th scope="col">單價</th>
+                  <th scope="col">售價</th>
+                  <th scope="col">修改單價</th>
                   <th scope="col">庫存</th>
                   <th scope="col">狀態</th>
                   <th scope="col">調整庫存</th>
@@ -192,13 +328,80 @@ function AdminProducts() {
                     <td>
                       NT$ {product.price.toLocaleString('zh-TW')}
                     </td>
+
+                    <td>
+                      <form
+                        className="admin-product-price-form"
+                        onSubmit={event => {
+                          event.preventDefault()
+                          handleUpdatePrice(product)
+                        }}
+                      >
+                        <input
+                          type="number"
+                          min="0"
+                          max="2147483647"
+                          step="1"
+                          required
+                          aria-label={`${product.title}的新單價`}
+                          placeholder="輸入新單價"
+                          value={priceInputs[product.id] ?? ''}
+                          disabled={
+                            savingId !== null ||
+                            isLoading ||
+                            needsReload
+                          }
+                          onChange={event => {
+                            const value = event.target.value
+
+                            setPriceInputs(current => ({
+                              ...current,
+                              [product.id]: value
+                            }))
+                          }}
+                        />
+
+                        <button
+                          type="submit"
+                          disabled={
+                            savingId !== null ||
+                            isLoading ||
+                            needsReload
+                          }
+                        >
+                          {savingId === product.id
+                            ? '處理中…'
+                            : '修改單價'}
+                        </button>
+                      </form>
+                    </td>
                     <td>
                       {product.stock === 0
                         ? '0（售完）'
                         : product.stock}
                     </td>
                     <td>
-                      {product.active ? '上架中' : '已下架'}
+                      <div className="admin-product-active">
+                        <span>
+                          {product.active ? '上架中' : '已下架'}
+                        </span>
+
+                        <button
+                          type="button"
+                          disabled={
+                            savingId !== null ||
+                            isLoading ||
+                            needsReload
+                          }
+                          onClick={() => handleUpdateActive(product)}
+                        >
+                          {savingId === product.id
+                            ? '處理中…'
+                            : product.active
+                              ? '下架'
+                              : '上架'}
+                        </button>
+                      </div>
                     </td>
                     <td>
                       <form

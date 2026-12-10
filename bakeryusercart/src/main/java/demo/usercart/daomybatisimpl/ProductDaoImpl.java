@@ -74,5 +74,17 @@ public class ProductDaoImpl implements ProductDao {
     public int adjustStockIfValid(Integer id, int adjustment) {
         return productMapper.adjustStockIfValid(id, adjustment);
     }
+    
+    // 管理員設定商品上下架狀態
+    @Override
+    public int updateActive(Integer id, boolean active) {
+        return productMapper.updateActive(id, active);
+    }
+    
+    // 管理員設定商品單價
+    @Override
+    public int updatePrice(Integer id, int price) {
+        return productMapper.updatePrice(id, price);
+    }
 
 }

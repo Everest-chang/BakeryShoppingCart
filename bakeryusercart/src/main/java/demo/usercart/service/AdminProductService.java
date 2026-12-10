@@ -4,6 +4,8 @@ import java.util.List;
 
 import demo.usercart.dto.AdjustProductStockRequest;
 import demo.usercart.dto.AdminProductResponse;
+import demo.usercart.dto.UpdateProductActiveRequest;
+import demo.usercart.dto.UpdateProductPriceRequest;
 
 public interface AdminProductService {
 
@@ -17,5 +19,17 @@ public interface AdminProductService {
     AdminProductResponse adjustStock(
             Integer id,
             AdjustProductStockRequest request
+    );
+    
+    // 管理員設定商品上架或下架
+    AdminProductResponse updateActive(
+            Integer id,
+            UpdateProductActiveRequest request
+    );
+    
+    // 管理員設定商品單價
+    AdminProductResponse updatePrice(
+            Integer id,
+            UpdateProductPriceRequest request
     );
 }

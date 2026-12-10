@@ -7,8 +7,11 @@ import org.springframework.stereotype.Repository;
 
 import demo.usercart.dao.OrderDao;
 import demo.usercart.mapper.OrderMapper;
+import demo.usercart.model.DeliveryMethod;
 import demo.usercart.model.Order;
 import demo.usercart.model.OrderItem;
+import demo.usercart.model.OrderStatus;
+import demo.usercart.model.PaymentStatus;
 
 @Repository("OrderDaoMybatis")
 public class OrderDaoImpl implements OrderDao{
@@ -49,8 +52,28 @@ public class OrderDaoImpl implements OrderDao{
 		return orderMapper.findById(orderid);
 	}
 	
+    // 管理員確認轉帳收款
+    @Override
+    public int confirmBankTransferIfPending(Integer id) {
+        return orderMapper.confirmBankTransferIfPending(id);
+    }
+    
+    // 條件符合時，更新訂單處理狀態
+    @Override
+    public int updateOrderStatusIfMatches(
+            Integer id,
+            OrderStatus expectedStatus,
+            PaymentStatus expectedPaymentStatus,
+            DeliveryMethod expectedDeliveryMethod,
+            OrderStatus targetStatus
+    ) {
+        return orderMapper.updateOrderStatusIfMatches(
+                id,
+                expectedStatus,
+                expectedPaymentStatus,
+                expectedDeliveryMethod,
+                targetStatus
+        );
+    }
 	
-	
-	
-
 }

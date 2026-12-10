@@ -11,6 +11,8 @@ import org.springframework.web.server.ResponseStatusException;
 import demo.usercart.dao.ProductDao;
 import demo.usercart.dto.AdjustProductStockRequest;
 import demo.usercart.dto.AdminProductResponse;
+import demo.usercart.dto.UpdateProductActiveRequest;
+import demo.usercart.dto.UpdateProductPriceRequest;
 import demo.usercart.exception.ProductNotFoundException;
 import demo.usercart.model.Product;
 
@@ -125,5 +127,127 @@ public class AdminProductServiceImpl implements AdminProductService {
         }
 
         return AdminProductResponse.from(updatedProduct);
+    }
+    
+    @Override
+    @Transactional
+    public AdminProductResponse updateActive(
+            Integer id,
+            UpdateProductActiveRequest request
+    ) {
+        // 1. 檢查商品編號
+        if (id == null || id <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "商品編號必須是正整數"
+            );
+        }
+
+        // 2. 必須明確提供上架或下架狀態
+        if (request == null || request.active() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "請指定商品的上下架狀態"
+            );
+        }
+
+        boolean active = request.active();
+
+        // 3. 直接更新指定商品，不先依舊狀態決定是否略過
+        int updatedRows = productDao.updateActive(id, active);
+
+        // 商品編號是主鍵，正常更新筆數只能是 0 或 1
+        if (updatedRows < 0 || updatedRows > 1) {
+            throw new IllegalStateException(
+                    "商品上下架更新筆數異常，商品編號：" + id
+            );
+        }
+
+        // 4. 查詢更新後的商品
+        Product product = productDao.findById(id);
+
+        if (product == null) {
+            throw new ProductNotFoundException(
+                    "找不到商品，編號：" + id
+            );
+        }
+
+        // 5. 確認結果符合要求
+        if (product.isActive() != active) {
+            throw new IllegalStateException(
+                    "商品上下架狀態更新異常，商品編號：" + id
+            );
+        }
+
+        return AdminProductResponse.from(product);
+    }
+    
+    @Override
+    @Transactional
+    public AdminProductResponse updatePrice(
+            Integer id,
+            UpdateProductPriceRequest request
+    ) {
+        // 1. 檢查商品編號
+        if (id == null || id <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "商品編號必須是正整數"
+            );
+        }
+
+        // 2. 檢查是否提供價格
+        if (request == null || request.price() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "請填寫商品單價"
+            );
+        }
+
+        if (request.price().signum() < 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "商品單價不可小於 0"
+            );
+        }
+
+        // 3. 價格必須是整數元，且在 int 範圍內
+        int price;
+
+        try {
+            price = request.price().intValueExact();
+        } catch (ArithmeticException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "商品單價必須是 0 到 2147483647 之間的整數",
+                    e
+            );
+        }
+
+        // 4. 更新目前商品單價
+        int updatedRows = productDao.updatePrice(id, price);
+
+        if (updatedRows < 0 || updatedRows > 1) {
+            throw new IllegalStateException(
+                    "商品單價更新筆數異常，商品編號：" + id
+            );
+        }
+
+        // 5. 查詢並確認更新結果
+        Product product = productDao.findById(id);
+
+        if (product == null) {
+            throw new ProductNotFoundException(
+                    "找不到商品，編號：" + id
+            );
+        }
+
+        if (Double.compare(product.getPrice(), (double) price) != 0) {
+            throw new IllegalStateException(
+                    "商品單價更新結果異常，商品編號：" + id
+            );
+        }
+
+        return AdminProductResponse.from(product);
     }
 }

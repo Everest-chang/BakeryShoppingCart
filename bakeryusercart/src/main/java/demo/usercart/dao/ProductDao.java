@@ -43,5 +43,11 @@ public interface ProductDao {
     // 調整商品庫存，adjustment 可為正數或負數
     // 回傳成功更新的資料筆數
     int adjustStockIfValid(Integer id, int adjustment);
+    
+    // 設定商品上下架狀態，回傳更新筆數
+    int updateActive(Integer id, boolean active);
+    
+    // 設定商品單價，回傳更新筆數
+    int updatePrice(Integer id, int price);
 
 }

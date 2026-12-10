@@ -76,6 +76,10 @@
 		<result property="paymentStatus" column="payment_status"
 			javaType="demo.usercart.model.PaymentStatus"
 			typeHandler="org.apache.ibatis.type.EnumTypeHandler" />
+			
+		<result property="orderStatus" column="order_status"
+    		javaType="demo.usercart.model.OrderStatus"
+    		typeHandler="org.apache.ibatis.type.EnumTypeHandler" />
 
 		<association property="user"
 			javaType="demo.usercart.model.User" notNullColumn="user_id">
@@ -103,16 +107,19 @@
 		o.pickup_date,
 		o.payment_method,
 		o.payment_status,
+		o.order_status,
 		u.id AS user_id,
 		u.username AS
 		user_username
 	</sql>
 
-	<select id="findAll" resultType="Order">
-
-		SELECT *
-		FROM orders
-
+	<select id="findAll" resultMap="orderWithUserResultMap">
+    
+    	SELECT
+    	<include refid="orderCheckoutColumns" />
+    	FROM orders o
+    	JOIN users u ON o.user_id = u.id
+    	ORDER BY o.orderTime DESC, o.id DESC
 	</select>
 
 
@@ -156,7 +163,8 @@
 		pickup_store_code,
 		pickup_date,
 		payment_method,
-		payment_status
+		payment_status,
+		order_status
 		)
 		VALUES (
 		#{orderTime},
@@ -176,6 +184,8 @@
 		#{paymentMethod,
 		typeHandler=org.apache.ibatis.type.EnumTypeHandler},
 		#{paymentStatus,
+		typeHandler=org.apache.ibatis.type.EnumTypeHandler},
+		#{orderStatus,
 		typeHandler=org.apache.ibatis.type.EnumTypeHandler}
 		)
 
@@ -202,6 +212,38 @@
 		)
 
 	</insert>
+	
+	    <!-- 管理員確認轉帳收款 -->
+    <update id="confirmBankTransferIfPending">
+        UPDATE orders
+        SET payment_status = 'PAID'
+        WHERE id = #{id}
+          AND payment_method = 'BANK_TRANSFER'
+          AND payment_status = 'PENDING'
+          AND order_status &lt;&gt; 'CANCELLED'
+    </update>
+    
+        <!-- 僅在資料仍符合 Service 驗證時的條件下更新訂單狀態 -->
+    <update id="updateOrderStatusIfMatches">
+        UPDATE orders
+        SET order_status = #{
+            targetStatus,
+            typeHandler=org.apache.ibatis.type.EnumTypeHandler
+        }
+        WHERE id = #{id}
+          AND order_status = #{
+              expectedStatus,
+              typeHandler=org.apache.ibatis.type.EnumTypeHandler
+          }
+          AND payment_status = #{
+              expectedPaymentStatus,
+              typeHandler=org.apache.ibatis.type.EnumTypeHandler
+          }
+          AND delivery_method = #{
+              expectedDeliveryMethod,
+              typeHandler=org.apache.ibatis.type.EnumTypeHandler
+          }
+    </update>
 
 
 </mapper>

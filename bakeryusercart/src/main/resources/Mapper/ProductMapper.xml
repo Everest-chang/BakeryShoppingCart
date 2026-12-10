@@ -162,5 +162,19 @@
           ) BETWEEN 0 AND 2147483647
         ]]>
     </update>
+    
+        <!-- 管理員設定商品上架或下架 -->
+    <update id="updateActive">
+        UPDATE products
+        SET active = #{active, jdbcType=BOOLEAN}
+        WHERE id = #{id}
+    </update>
+    
+        <!-- 管理員設定商品單價 -->
+    <update id="updatePrice">
+        UPDATE products
+        SET price = #{price}
+        WHERE id = #{id}
+    </update>
 
 </mapper>

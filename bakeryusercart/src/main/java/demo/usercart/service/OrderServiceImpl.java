@@ -30,6 +30,7 @@ import demo.usercart.exception.CheckoutException.Reason;
 import demo.usercart.model.JwtUtility;
 import demo.usercart.model.Order;
 import demo.usercart.model.OrderItem;
+import demo.usercart.model.OrderStatus;
 import demo.usercart.model.PaymentStatus;
 import demo.usercart.model.Product;
 import demo.usercart.model.User;
@@ -143,7 +144,10 @@ public class OrderServiceImpl implements OrderService {
 		order.setRecipientPhone(recipientPhone);
 		order.setDeliveryMethod(request.deliveryMethod());
 		order.setPaymentMethod(request.paymentMethod());
+		// 新訂單尚未確認收款
 		order.setPaymentStatus(PaymentStatus.PENDING);
+		// 新訂單等待管理員出貨
+		order.setOrderStatus(OrderStatus.PENDING);
 
 		ZoneId taipei = ZoneId.of("Asia/Taipei");
 		order.setOrderTime(LocalDateTime.now(taipei));

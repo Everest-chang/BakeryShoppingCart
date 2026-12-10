@@ -50,4 +50,16 @@ public interface ProductMapper {
             @Param("id") Integer id,
             @Param("adjustment") int adjustment
     );
+    
+    // 設定商品上下架狀態，回傳更新筆數
+    int updateActive(
+            @Param("id") Integer id,
+            @Param("active") boolean active
+    );
+    
+    // 設定商品單價，回傳更新筆數
+    int updatePrice(
+            @Param("id") Integer id,
+            @Param("price") int price
+    );
 }

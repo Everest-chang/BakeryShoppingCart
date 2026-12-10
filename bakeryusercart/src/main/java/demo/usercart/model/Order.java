@@ -71,6 +71,16 @@ public class Order {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "payment_status", length = 20)
 	private PaymentStatus paymentStatus;
+	
+    // 訂單處理狀態，與付款狀態分開
+    @Enumerated(EnumType.STRING)
+    @Column(
+            name = "order_status",
+            nullable = false,
+            length = 30,
+            columnDefinition = "VARCHAR(30) DEFAULT 'PENDING'"
+    )
+    private OrderStatus orderStatus = OrderStatus.PENDING;
 
 	@OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY, targetEntity = OrderItem.class)
 	private List<OrderItem> items = new ArrayList<>();

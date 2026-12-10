@@ -412,7 +412,9 @@ function Checkout({
               <p>戶名：{TRANSFER_INFO.accountName}</p>
               <p>帳號：{TRANSFER_INFO.accountNumber}</p>
               <p>測試用：收款帳號尚未設定，請勿匯款。</p>
+              <p>匯款完成後請私訊官方Line或ig，提供匯款帳戶末五碼。</p>
               <p>送出訂單不代表已付款，需待確認收款。</p>
+              <p>確認收款後，最快於三個工作日後寄出。</p>
             </section>
           )}
 

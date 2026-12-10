@@ -624,3 +624,218 @@ export async function adjustAdminProductStock(
 
   return readAdminProductResponse(res)
 }
+
+// =========================
+// 管理員：設定商品上下架狀態
+// =========================
+export async function updateAdminProductActive(
+  productId,
+  active
+) {
+  const id = Number(productId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('商品編號必須是正整數')
+  }
+
+  if (typeof active !== 'boolean') {
+    throw new Error('請提供有效的上下架狀態')
+  }
+
+  const res = await authFetch(`/admin/products/${id}/active`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      active
+    })
+  })
+
+  return readAdminProductResponse(res)
+}
+
+// =========================
+// 管理員：設定商品單價
+// =========================
+export async function updateAdminProductPrice(
+  productId,
+  price
+) {
+  const id = Number(productId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('商品編號必須是正整數')
+  }
+
+  if (
+    price === null ||
+    price === undefined ||
+    (typeof price === 'string' && price.trim() === '')
+  ) {
+    throw new Error('請填寫商品單價')
+  }
+
+  if (
+    typeof price !== 'number' &&
+    typeof price !== 'string'
+  ) {
+    throw new Error('商品單價格式不正確')
+  }
+
+  const amount = Number(price)
+
+  if (
+    !Number.isInteger(amount) ||
+    amount < 0 ||
+    amount > 2147483647
+  ) {
+    throw new Error(
+      '商品單價必須是 0 到 2147483647 之間的整數'
+    )
+  }
+
+  const res = await authFetch(`/admin/products/${id}/price`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      price: amount
+    })
+  })
+
+  return readAdminProductResponse(res)
+}
+
+// =========================
+// 解析管理員訂單 API 回應
+// =========================
+async function readAdminOrderResponse(res) {
+  if (!res.ok) {
+    let message = '訂單操作失敗，請稍後再試'
+
+    if (res.status === 400) {
+      message = '訂單操作參數不正確，請檢查輸入內容'
+    } else if (res.status === 401) {
+      message = '登入已失效，請重新登入'
+    } else if (res.status === 403) {
+      message = '您沒有管理員權限'
+    } else if (res.status === 404) {
+      message = '找不到指定訂單'
+    } else if (res.status === 409) {
+      message = '訂單狀態已變更或不允許此操作，請重新載入'
+    }
+
+    const error = new Error(message)
+    error.status = res.status
+    throw error
+  }
+
+  return res.json()
+}
+
+// =========================
+// 管理員：查詢全部訂單
+// =========================
+export async function fetchAdminOrders() {
+  const res = await authFetch('/admin/orders', {
+    method: 'GET',
+    cache: 'no-store'
+  })
+
+  return readAdminOrderResponse(res)
+}
+
+// =========================
+// 管理員：查詢單筆訂單基本資料
+// =========================
+export async function fetchAdminOrderById(orderId) {
+  const id = Number(orderId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('訂單編號必須是正整數')
+  }
+
+  const res = await authFetch(`/admin/orders/${id}`, {
+    method: 'GET',
+    cache: 'no-store'
+  })
+
+  return readAdminOrderResponse(res)
+}
+
+// =========================
+// 管理員：查詢訂單基本資料與商品明細
+// =========================
+export async function fetchAdminOrderDetail(orderId) {
+  const id = Number(orderId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('訂單編號必須是正整數')
+  }
+
+  const res = await authFetch(`/admin/orders/${id}/detail`, {
+    method: 'GET',
+    cache: 'no-store'
+  })
+
+  return readAdminOrderResponse(res)
+}
+
+// =========================
+// 管理員：確認轉帳收款
+// =========================
+export async function confirmAdminBankTransfer(orderId) {
+  const id = Number(orderId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('訂單編號必須是正整數')
+  }
+
+  const res = await authFetch(
+    `/admin/orders/${id}/confirm-bank-transfer`,
+    {
+      method: 'PATCH'
+    }
+  )
+
+  return readAdminOrderResponse(res)
+}
+
+// =========================
+// 管理員：更新訂單處理狀態
+// =========================
+export async function updateAdminOrderStatus(
+  orderId,
+  orderStatus
+) {
+  const id = Number(orderId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('訂單編號必須是正整數')
+  }
+
+  const allowedStatuses = [
+    'PREPARING',
+    'SHIPPED',
+    'READY_FOR_PICKUP',
+    'COMPLETED'
+  ]
+
+  if (!allowedStatuses.includes(orderStatus)) {
+    throw new Error('請提供有效的訂單處理狀態')
+  }
+
+  const res = await authFetch(`/admin/orders/${id}/status`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      orderStatus
+    })
+  })
+
+  return readAdminOrderResponse(res)
+}

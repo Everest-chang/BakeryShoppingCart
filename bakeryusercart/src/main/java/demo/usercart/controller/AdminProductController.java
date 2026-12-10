@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import demo.usercart.dto.AdjustProductStockRequest;
 import demo.usercart.dto.AdminProductResponse;
+import demo.usercart.dto.UpdateProductActiveRequest;
+import demo.usercart.dto.UpdateProductPriceRequest;
 import demo.usercart.service.AdminProductService;
 import demo.usercart.service.AuthService;
 
@@ -71,5 +73,37 @@ public class AdminProductController {
         authService.requireAdmin(authorization);
 
         return adminProductService.adjustStock(id, request);
+    }
+    
+    // 管理員設定商品上架或下架
+    @PatchMapping("/{id}/active")
+    public AdminProductResponse updateActive(
+            @RequestHeader(
+                    value = "Authorization",
+                    required = false
+            ) String authorization,
+            @PathVariable("id") Integer id,
+            @RequestBody UpdateProductActiveRequest request
+    ) {
+        // 先驗證管理員身分
+        authService.requireAdmin(authorization);
+
+        return adminProductService.updateActive(id, request);
+    }
+    
+    // 管理員設定商品單價
+    @PatchMapping("/{id}/price")
+    public AdminProductResponse updatePrice(
+            @RequestHeader(
+                    value = "Authorization",
+                    required = false
+            ) String authorization,
+            @PathVariable("id") Integer id,
+            @RequestBody UpdateProductPriceRequest request
+    ) {
+        // 先驗證管理員身分，再修改價格
+        authService.requireAdmin(authorization);
+
+        return adminProductService.updatePrice(id, request);
     }
 }

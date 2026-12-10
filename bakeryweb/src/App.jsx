@@ -15,7 +15,7 @@ import Footer from './components/Footer'
 import Register from './components/Register'
 import Reviews from './components/Reviews'
 import Checkout from './components/Checkout'
-import AdminProducts from './components/AdminProducts'
+import AdminDashboard from './components/AdminDashboard'
 
 
 
@@ -612,7 +612,7 @@ function handleCheckoutSuccess(order) {
       {/* 管理後台 */}
       {currentPage === 'admin' && (
         isAdmin ? (
-          <AdminProducts key={username} />
+          <AdminDashboard key={username} />
         ) : (
           <main className="admin-products-page">
             <h1>無法進入管理頁面</h1>

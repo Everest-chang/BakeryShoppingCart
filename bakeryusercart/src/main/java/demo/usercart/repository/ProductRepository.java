@@ -96,5 +96,35 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
             @Param("id") Integer id,
             @Param("adjustment") int adjustment
     );
+    
+    // 管理員設定商品上下架狀態
+    @Modifying(
+            flushAutomatically = true,
+            clearAutomatically = true
+    )
+    @Query("""
+            UPDATE Product p
+            SET p.active = :active
+            WHERE p.id = :id
+            """)
+    int updateActive(
+            @Param("id") Integer id,
+            @Param("active") boolean active
+    );
+    
+    // 管理員設定商品單價
+    @Modifying(
+            flushAutomatically = true,
+            clearAutomatically = true
+    )
+    @Query("""
+            UPDATE Product p
+            SET p.price = :price
+            WHERE p.id = :id
+            """)
+    int updatePrice(
+            @Param("id") Integer id,
+            @Param("price") double price
+    );
 
 }
