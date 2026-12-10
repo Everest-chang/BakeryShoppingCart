@@ -55,5 +55,36 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
             DeliveryMethod expectedDeliveryMethod,
             @Param("targetStatus") OrderStatus targetStatus
     );
+    
+    // 管理員確認貨到付款或到店現金已收款
+    @Modifying(
+            flushAutomatically = true,
+            clearAutomatically = true
+    )
+    @Query(value = """
+            UPDATE orders
+            SET payment_status = 'PAID'
+            WHERE id = :id
+              AND payment_status = 'PENDING'
+              AND (
+                  (
+                      payment_method = 'CASH_ON_DELIVERY'
+                      AND delivery_method IN (
+                          'SEVEN_ELEVEN',
+                          'FAMILY_MART'
+                      )
+                      AND order_status = 'SHIPPED'
+                  )
+                  OR
+                  (
+                      payment_method = 'CASH_AT_STORE'
+                      AND delivery_method = 'STORE_PICKUP'
+                      AND order_status = 'READY_FOR_PICKUP'
+                  )
+              )
+            """, nativeQuery = true)
+    int confirmOfflinePaymentIfPending(
+            @Param("id") Integer id
+    );
 
 }

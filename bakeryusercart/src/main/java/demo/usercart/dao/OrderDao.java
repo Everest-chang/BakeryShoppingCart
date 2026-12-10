@@ -29,5 +29,8 @@ public interface OrderDao {
             DeliveryMethod expectedDeliveryMethod,
             OrderStatus targetStatus
     );
+    
+    // 符合配送、付款方式及處理進度時，將待付款更新為已付款
+    int confirmOfflinePaymentIfPending(Integer id);
 
 }

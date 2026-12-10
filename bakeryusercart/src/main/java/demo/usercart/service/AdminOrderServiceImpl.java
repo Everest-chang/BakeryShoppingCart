@@ -301,4 +301,93 @@ public class AdminOrderServiceImpl implements AdminOrderService {
 
         return AdminOrderResponse.from(updatedOrder);
     }
+    
+    @Override
+    @Transactional
+    public AdminOrderResponse confirmOfflinePayment(Integer id) {
+        // 1. 檢查訂單編號
+        if (id == null || id <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "訂單編號必須是正整數"
+            );
+        }
+
+        // 2. 由資料庫檢查條件並更新付款狀態
+        int updatedRows = orderDao.confirmOfflinePaymentIfPending(id);
+
+        if (updatedRows < 0 || updatedRows > 1) {
+            throw new IllegalStateException(
+                    "確認收款更新筆數異常，訂單編號：" + id
+            );
+        }
+
+        // 3. 查詢更新後的訂單
+        Order order = orderDao.findById(id);
+
+        if (order == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "找不到訂單，編號：" + id
+            );
+        }
+
+        // 4. 檢查付款方式與配送方式是否匹配
+        boolean convenienceStorePayment =
+                order.getPaymentMethod() == PaymentMethod.CASH_ON_DELIVERY
+                && (
+                    order.getDeliveryMethod() == DeliveryMethod.SEVEN_ELEVEN
+                    || order.getDeliveryMethod() == DeliveryMethod.FAMILY_MART
+                );
+
+        boolean storeCashPayment =
+                order.getPaymentMethod() == PaymentMethod.CASH_AT_STORE
+                && order.getDeliveryMethod() == DeliveryMethod.STORE_PICKUP;
+
+        if (!convenienceStorePayment && !storeCashPayment) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "此訂單的付款或配送方式不適用此收款確認功能"
+            );
+        }
+
+        OrderStatus status = order.getOrderStatus();
+
+        if (status == null || status == OrderStatus.CANCELLED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "訂單已取消或缺少處理狀態，無法確認收款"
+            );
+        }
+
+        // 5. 確認目前處理進度
+        boolean readyToConfirm =
+                (convenienceStorePayment && status == OrderStatus.SHIPPED)
+                || (storeCashPayment && status == OrderStatus.READY_FOR_PICKUP);
+
+        // 已完成且已付款時，允許重複確認並回傳目前結果
+        if (order.getPaymentStatus() == PaymentStatus.PAID
+                && (readyToConfirm || status == OrderStatus.COMPLETED)) {
+            return AdminOrderResponse.from(order);
+        }
+
+        // SQL 回報更新成功，卻沒有讀到預期結果，回滾交易
+        if (updatedRows == 1) {
+            throw new IllegalStateException(
+                    "確認收款後訂單資料異常，訂單編號：" + id
+            );
+        }
+
+        if (!readyToConfirm) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "超商貨到付款須已出貨；到店現金須已備妥待取貨，才能確認收款"
+            );
+        }
+
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "目前付款狀態不允許確認收款，請重新載入訂單"
+        );
+    }
 }

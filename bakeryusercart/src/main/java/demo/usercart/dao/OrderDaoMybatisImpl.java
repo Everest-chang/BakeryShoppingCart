@@ -6,7 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import demo.usercart.mapper.OrderMapper;
+import demo.usercart.model.DeliveryMethod;
 import demo.usercart.model.Order;
+import demo.usercart.model.OrderStatus;
+import demo.usercart.model.PaymentStatus;
 import demo.usercart.model.OrderItem;
 
 @Repository("orderDaoMybatis")
@@ -47,6 +50,24 @@ public class OrderDaoMybatisImpl implements OrderDao{
 	public Order findById(Integer orderid) {
 		return orderMapper.findById(orderid);
 	}
+
+    @Override
+    public int confirmBankTransferIfPending(Integer id) {
+        return orderMapper.confirmBankTransferIfPending(id);
+    }
+
+    @Override
+    public int updateOrderStatusIfMatches(
+            Integer id,
+            OrderStatus expectedStatus,
+            PaymentStatus expectedPaymentStatus,
+            DeliveryMethod expectedDeliveryMethod,
+            OrderStatus targetStatus
+    ) {
+        return orderMapper.updateOrderStatusIfMatches(
+                id, expectedStatus, expectedPaymentStatus, expectedDeliveryMethod, targetStatus
+        );
+    }
 	
 	
 	

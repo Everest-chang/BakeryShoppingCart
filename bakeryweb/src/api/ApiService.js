@@ -839,3 +839,23 @@ export async function updateAdminOrderStatus(
 
   return readAdminOrderResponse(res)
 }
+
+// =========================
+// 管理員：確認貨到付款或到店現金已收款
+// =========================
+export async function confirmAdminOfflinePayment(orderId) {
+  const id = Number(orderId)
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    throw new Error('訂單編號必須是正整數')
+  }
+
+  const res = await authFetch(
+    `/admin/orders/${id}/confirm-offline-payment`,
+    {
+      method: 'PATCH'
+    }
+  )
+
+  return readAdminOrderResponse(res)
+}

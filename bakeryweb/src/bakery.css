@@ -3364,3 +3364,522 @@ button {
     min-width: 0;
   }
 }
+
+/* =========================
+   管理員：會員管理
+   ========================= */
+
+/* 搜尋條件 */
+.admin-members-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin: 24px 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ded5cc;
+}
+
+.admin-members-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-members-filters .admin-members-field:first-child {
+  flex: 1;
+  min-width: 220px;
+}
+
+.admin-members-field label {
+  color: #806f61;
+  font-size: 14px;
+}
+
+.admin-members-field input,
+.admin-members-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+
+  border: 1px solid #bca997;
+  border-radius: 4px;
+  background: #fff;
+  color: #4d4038;
+  font: inherit;
+}
+
+.admin-members-field input:focus-visible,
+.admin-members-field select:focus-visible {
+  outline: 2px solid #806957;
+  outline-offset: 2px;
+}
+
+.admin-members-field input:disabled,
+.admin-members-field select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 會員列表 */
+.admin-members-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-members-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-members-table caption {
+  padding-bottom: 12px;
+  color: #806f61;
+  font-size: 14px;
+  text-align: left;
+}
+
+.admin-members-table th,
+.admin-members-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e7e0d9;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.admin-members-table th {
+  border-bottom-color: #bca997;
+  color: #6f5643;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-members-table .admin-members-empty {
+  padding: 32px 12px;
+  color: #806f61;
+  text-align: center;
+}
+
+/* 編輯會員 */
+.admin-member-editor {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #ded5cc;
+}
+
+.admin-member-editor h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.admin-member-editor p {
+  color: #806f61;
+  line-height: 1.7;
+}
+
+.admin-member-editor fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+
+  min-width: 0;
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-member-editor legend {
+  margin-bottom: 16px;
+  padding: 0;
+  color: #6f5643;
+}
+
+/* 帳號獨立占一列 */
+.admin-member-editor fieldset > .admin-members-field:first-of-type {
+  grid-column: 1 / -1;
+}
+
+.admin-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  grid-column: 1 / -1;
+}
+
+/* 啟用與停用 */
+.admin-member-status-actions {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #e7e0d9;
+}
+
+.admin-member-status-actions h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.admin-member-status-actions button {
+  margin: 0 12px 12px 0;
+}
+
+/* 手機版 */
+@media (max-width: 640px) {
+  .admin-members-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-members-filters .admin-members-field:first-child {
+    min-width: 0;
+  }
+
+  .admin-member-editor fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   管理員：折扣碼管理
+   ========================= */
+
+/* 搜尋條件 */
+.admin-coupons-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin: 24px 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ded5cc;
+}
+
+.admin-coupons-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-coupons-filters .admin-coupons-field:first-child {
+  flex: 1;
+  min-width: 220px;
+}
+
+.admin-coupons-field label {
+  color: #806f61;
+  font-size: 14px;
+}
+
+.admin-coupons-field input,
+.admin-coupons-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+
+  border: 1px solid #bca997;
+  border-radius: 4px;
+  background: #fff;
+  color: #4d4038;
+  font: inherit;
+}
+
+.admin-coupons-field input:focus-visible,
+.admin-coupons-field select:focus-visible {
+  outline: 2px solid #806957;
+  outline-offset: 2px;
+}
+
+.admin-coupons-field small {
+  color: #806f61;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 折扣碼列表 */
+.admin-coupons-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-coupons-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-coupons-table caption {
+  padding-bottom: 12px;
+  color: #806f61;
+  font-size: 14px;
+  text-align: left;
+}
+
+.admin-coupons-table th,
+.admin-coupons-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e7e0d9;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.admin-coupons-table th {
+  border-bottom-color: #bca997;
+  color: #6f5643;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-coupons-table .admin-coupons-empty {
+  padding: 32px 12px;
+  color: #806f61;
+  text-align: center;
+}
+
+/* 新增與編輯表單 */
+.admin-coupon-editor {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #ded5cc;
+}
+
+.admin-coupon-editor h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.admin-coupon-editor > p {
+  color: #806f61;
+  line-height: 1.7;
+}
+
+.admin-coupon-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.admin-coupon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* 手機版 */
+@media (max-width: 640px) {
+  .admin-coupons-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-coupons-filters .admin-coupons-field:first-child {
+    min-width: 0;
+  }
+
+  .admin-coupon-form-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* =========================
+   管理員：銷量統計
+   ========================= */
+
+/* 篩選條件 */
+.admin-sales-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin: 24px 0;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #ded5cc;
+}
+
+.admin-sales-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-sales-field:last-of-type {
+  flex: 1;
+  min-width: 200px;
+}
+
+.admin-sales-field label {
+  color: #806f61;
+  font-size: 14px;
+}
+
+.admin-sales-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+
+  border: 1px solid #bca997;
+  border-radius: 4px;
+  background: #fff;
+  color: #4d4038;
+  font: inherit;
+}
+
+.admin-sales-field input:focus-visible {
+  outline: 2px solid #806957;
+  outline-offset: 2px;
+}
+
+.admin-sales-field input[aria-invalid="true"] {
+  border-color: #a33;
+}
+
+/* 各區標題 */
+.admin-sales-page h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+/* 統計摘要：使用細線區隔 */
+.admin-sales-summary {
+  padding: 12px 0 28px;
+  border-bottom: 1px solid #ded5cc;
+}
+
+.admin-sales-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.admin-sales-summary-grid > div {
+  min-width: 0;
+  padding: 16px 24px;
+}
+
+.admin-sales-summary-grid > div + div {
+  border-left: 1px solid #e7e0d9;
+}
+
+.admin-sales-summary-grid dt {
+  color: #806f61;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-sales-summary-grid dd {
+  margin: 12px 0 0;
+  color: #4d4038;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* 商品銷量表格 */
+.admin-sales-products {
+  margin-top: 28px;
+}
+
+.admin-sales-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-sales-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-sales-table caption {
+  padding-bottom: 12px;
+  color: #806f61;
+  font-size: 14px;
+  text-align: left;
+}
+
+.admin-sales-table th,
+.admin-sales-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid #e7e0d9;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.admin-sales-table th {
+  border-bottom-color: #bca997;
+  color: #6f5643;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-sales-table th:nth-child(n + 3),
+.admin-sales-table td:nth-child(n + 3) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-sales-table .admin-sales-empty {
+  padding: 32px 12px;
+  color: #806f61;
+  text-align: center;
+}
+
+/* 統計說明 */
+.admin-sales-notes {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #ded5cc;
+}
+
+.admin-sales-notes p {
+  margin: 10px 0;
+  color: #806f61;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* 手機版 */
+@media (max-width: 640px) {
+  .admin-sales-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-sales-field:last-of-type {
+    min-width: 0;
+  }
+
+  .admin-sales-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sales-summary-grid > div {
+    padding: 16px 0;
+  }
+
+  .admin-sales-summary-grid > div + div {
+    border-left: 0;
+    border-top: 1px solid #e7e0d9;
+  }
+}

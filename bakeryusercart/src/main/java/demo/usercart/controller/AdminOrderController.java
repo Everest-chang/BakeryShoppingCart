@@ -103,4 +103,19 @@ public class AdminOrderController {
 
         return adminOrderService.updateOrderStatus(id, request);
     }
+    
+    // 管理員確認貨到付款或到店現金已收款
+    @PatchMapping("/{id}/confirm-offline-payment")
+    public AdminOrderResponse confirmOfflinePayment(
+            @RequestHeader(
+                    value = "Authorization",
+                    required = false
+            ) String authorization,
+            @PathVariable("id") Integer id
+    ) {
+        // 先驗證管理員身分
+        authService.requireAdmin(authorization);
+
+        return adminOrderService.confirmOfflinePayment(id);
+    }
 }

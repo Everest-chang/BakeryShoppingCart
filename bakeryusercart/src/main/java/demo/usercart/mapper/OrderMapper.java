@@ -39,5 +39,10 @@ public interface OrderMapper {
             DeliveryMethod expectedDeliveryMethod,
             @Param("targetStatus") OrderStatus targetStatus
     );
+    
+ // 將符合條件的貨到付款或到店現金訂單更新為已付款
+    int confirmOfflinePaymentIfPending(
+            @Param("id") Integer id
+    );
 
 }

@@ -25,4 +25,7 @@ public interface AdminOrderService {
             Integer id,
             UpdateOrderStatusRequest request
     );
+    
+    // 管理員確認貨到付款或到店現金已收款
+    AdminOrderResponse confirmOfflinePayment(Integer id);
 }

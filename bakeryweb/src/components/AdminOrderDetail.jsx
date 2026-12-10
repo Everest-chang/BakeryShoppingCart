@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { fetchAdminOrderDetail, confirmAdminBankTransfer, updateAdminOrderStatus } from '../api/ApiService'
+import { fetchAdminOrderDetail, confirmAdminBankTransfer, confirmAdminOfflinePayment, updateAdminOrderStatus } from '../api/ApiService'
 
 const deliveryLabels = {
   HOME_DELIVERY: '黑貓宅配',
@@ -92,6 +92,33 @@ function AdminOrderDetail({ orderId, onBack }) {
   }, [orderId, reloadKey])
 
   const order = detail?.order
+
+    const isStoreCashPayment =
+    order?.paymentMethod === 'CASH_AT_STORE' &&
+    order?.deliveryMethod === 'STORE_PICKUP'
+
+  const isConvenienceStorePayment =
+    order?.paymentMethod === 'CASH_ON_DELIVERY' &&
+    ['SEVEN_ELEVEN', 'FAMILY_MART'].includes(
+      order?.deliveryMethod
+    )
+
+  const canConfirmOfflinePayment =
+    order?.paymentStatus === 'PENDING' &&
+    (
+      (
+        isStoreCashPayment &&
+        order?.orderStatus === 'READY_FOR_PICKUP'
+      ) ||
+      (
+        isConvenienceStorePayment &&
+        order?.orderStatus === 'SHIPPED'
+      )
+    )
+
+  const offlinePaymentLabel = isStoreCashPayment
+    ? '確認現金收款'
+    : '確認超商代收款'
 
   function getNextOrderAction(order) {
     if (
@@ -281,6 +308,58 @@ function AdminOrderDetail({ orderId, onBack }) {
     }
   }
 
+  async function handleConfirmOfflinePayment() {
+    if (
+      confirmingRef.current ||
+      isLoading ||
+      needsReload ||
+      !canConfirmOfflinePayment
+    ) {
+      return
+    }
+
+    const reminder = isStoreCashPayment
+      ? '請確認現場已實際收到現金。'
+      : '請確認已核對超商代收款確認資料。'
+
+    const confirmed = window.confirm(
+      `訂單 #${order.id}\n` +
+      `訂單總額：${displayMoney(order.totalPrice)}\n\n` +
+      `${reminder}\n` +
+      '確定將此訂單標記為已付款？'
+    )
+
+    if (!confirmed) return
+
+    confirmingRef.current = true
+    setIsConfirming(true)
+    setMessage('')
+
+    try {
+      const updatedOrder = await confirmAdminOfflinePayment(
+        order.id
+      )
+
+      // 更新訂單資訊，保留商品明細
+      setDetail(current =>
+        current
+          ? { ...current, order: updatedOrder }
+          : current
+      )
+
+      setMessage('收款已確認，訂單付款狀態為「已付款」。')
+    } catch (error) {
+      setNeedsReload(true)
+      setMessage(
+        `${error.message || '收款確認未能確認結果'}。` +
+        '請先重新載入，確認目前付款狀態。'
+      )
+    } finally {
+      confirmingRef.current = false
+      setIsConfirming(false)
+    }
+  }
+
   return (
     <main className="admin-orders-page admin-order-detail">
       <section className="admin-orders-heading">
@@ -379,6 +458,26 @@ function AdminOrderDetail({ orderId, onBack }) {
                   onClick={handleConfirmBankTransfer}
                 >
                   {isConfirming ? '確認中…' : '確認轉帳收款'}
+                </button>
+              </div>
+            )}
+
+            {canConfirmOfflinePayment && (
+              <div className="admin-order-payment-actions">
+                <p>
+                  {isStoreCashPayment
+                    ? '請確認現場已收到現金，再執行收款確認。'
+                    : '請先核對超商代收款確認資料，再執行收款確認。'}
+                </p>
+
+                <button
+                  type="button"
+                  disabled={isProcessing || needsReload}
+                  onClick={handleConfirmOfflinePayment}
+                >
+                  {isConfirming
+                    ? '確認中…'
+                    : offlinePaymentLabel}
                 </button>
               </div>
             )}
